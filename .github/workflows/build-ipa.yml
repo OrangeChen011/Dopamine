@@ -10,11 +10,18 @@ jobs:
       matrix:
         os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
+    env:
+      THEOS: /Users/runner/theos
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 4.x
           submodules: recursive
+      - name: Cache Homebrew
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/Homebrew
+          key: brew-${{ matrix.os }}-v1
       - name: Install deps
         run: |
           brew install ldid libarchive
@@ -22,6 +29,10 @@ jobs:
             sudo mkdir -p /opt/homebrew/opt
             sudo ln -sfn "$(brew --prefix libarchive)" /opt/homebrew/opt/libarchive
           fi
+      - name: Install Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
       - name: Build
         run: make
       - name: Upload IPA
