@@ -1,0 +1,21 @@
+name: Build Dopamine IPA
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/build-ipa.yml']
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4.x
+      - name: Install ldid
+        run: brew install ldid
+      - name: Build
+        run: make
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-unsigned-ipa
+          path: Application/Dopamine.ipa
