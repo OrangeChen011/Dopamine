@@ -5,18 +5,27 @@ on:
     paths: ['.github/workflows/build-ipa.yml']
 jobs:
   build:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 4.x
           submodules: recursive
-      - name: Install ldid
-        run: brew install ldid libarchive
+      - name: Install deps
+        run: |
+          brew install ldid libarchive
+          if [ ! -d /opt/homebrew/opt/libarchive ]; then
+            sudo mkdir -p /opt/homebrew/opt
+            sudo ln -sfn "$(brew --prefix libarchive)" /opt/homebrew/opt/libarchive
+          fi
       - name: Build
         run: make
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Dopamine-unsigned-ipa
+          name: Dopamine-unsigned-ipa-${{ matrix.os }}
           path: Application/Dopamine.ipa
