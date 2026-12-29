@@ -32,7 +32,7 @@ jobs:
       - name: Install Theos
         run: |
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
-          git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
+          ls "$THEOS/sdks" "$THEOS/makefiles/common.mk"
       - name: Build
         run: make
       - name: Upload IPA
